@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>UNEXCA | Informe Ejecutivo Interactivo - Proyectos y Estudiantes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e0e8 100%);
+            font-family: 'Inter', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1.5rem;
+            color: #1a2c3e;
+        }
+
+        /* contenedor principal */
+        .report-tree {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        /* MENÚ DE NAVEGACIÓN RÁPIDA (anclas) */
+        .nav-menu {
+            background: #0b2b3b;
+            border-radius: 3rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.2);
+            backdrop-filter: blur(4px);
+            position: sticky;
+            top: 0.8rem;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,240,0.12);
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #f5e7c8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .nav-btn:hover {
+            background: #f5b042;
+            color: #0b2b3b;
+            transform: translateY(-2px);
+        }
+
+        /* tarjeta segmento (cada sección es un accordion) */
+        .card-segment {
+            background: rgba(255,255,255,0.96);
+            border-radius: 1.8rem;
+            box-shadow: 0 15px 30px -12px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        /* HEADER DEL ACCORDION (botón clickeable) */
+        .segment-header {
+            background: linear-gradient(98deg, #0b2b3b 0%, #123e4e 100%);
+            padding: 1rem 1.8rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .segment-header:hover {
+            background: linear-gradient(98deg, #0f3a4a 0%, #164f62 100%);
+            filter: brightness(1.02);
+        }
+
+        .segment-icon {
+            font-size: 1.6rem;
+            background: rgba(255,255,240,0.2);
+            width: 2.5rem;
+            height: 2.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 40px;
+            transition: transform 0.2s;
+        }
+
+        .segment-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: -0.2px;
+            flex: 1;
+        }
+
+        .segment-badge {
+            background: #f5b042;
+            color: #0b2b3b;
+            padding: 0.25rem 0.9rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .arrow-icon {
+            font-size: 1.4rem;
+            transition: transform 0.3s ease;
+            font-weight: bold;
+        }
+
+        /* contenido que se despliega (accordion) */
+        .segment-content {
+            padding: 0 1.8rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.45s cubic-bezier(0.33, 1, 0.68, 1), padding 0.2s;
+            background: #ffffff;
+        }
+
+        .card-segment.open .segment-content {
+            max-height: 2000px; /* suficiente para todo el contenido */
+            padding: 1.6rem 1.8rem 2rem 1.8rem;
+        }
+
+        .card-segment.open .arrow-icon {
+            transform: rotate(180deg);
+        }
+
+        /* tablas y elementos iguales a antes */
+        .data-table-wrapper {
+            overflow-x: auto;
+            border-radius: 1.2rem;
+            background: #f8fafc;
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 280px;
+        }
+
+        th {
+            background: #e6edf4;
+            color: #0f3b4a;
+            font-weight: 700;
+            padding: 0.9rem 1rem;
+            text-align: left;
+            border-bottom: 2px solid #cbdde9;
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #1e2f3e;
+            font-weight: 500;
+        }
+
+        .highlight-number {
+            font-weight: 800;
+            color: #2266a8;
+            background: #eef2ff;
+            padding: 0.2rem 0.5rem;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .metric-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            flex: 1;
+            min-width: 140px;
+            box-shadow: 0 6px 12px -8px rgba(0,0,0,0.1);
+            border-left: 7px solid #f5b042;
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #5d6f83;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0c4e6e;
+            line-height: 1.2;
+        }
+
+        .progress-bg {
+            background: #e2e8f0;
+            border-radius: 40px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            background: #f5b042;
+            height: 8px;
+            border-radius: 40px;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+
+        .insight-badge {
+            background: #eef2ff;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1f6392;
+            display: inline-block;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: none;
+            height: 2px;
+            background: linear-gradient(90deg, #cbdde9, #f5b042, #cbdde9);
+        }
+
+        /* Botón flotante volver arriba */
+        .go-top-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #f5b042;
+            color: #0b2b3b;
+            width: 52px;
+            height: 52px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 200;
+            border: none;
+            font-weight: bold;
+        }
+
+        .go-top-btn.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .go-top-btn:hover {
+            background: #ffc65a;
+            transform: scale(1.08);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: #3e5a6b;
+            background: rgba(255,255,240,0.7);
+            border-radius: 2rem;
+            padding: 0.8rem;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .segment-title { font-size: 1.1rem; }
+            .metric-value { font-size: 1.4rem; }
+            .nav-btn { padding: 0.4rem 0.8rem; font-size: 0.65rem; }
+        }
+
+        .tree-pre {
+            background: #1e2a32;
+            color: #cde5f0;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="report-tree">
+    <!-- MENÚ DE NAVEGACIÓN RÁPIDA (anclas dinámicas) -->
+    <div class="nav-menu" id="navMenu">
+        <button class="nav-btn" data-target="section1">📊 1. Métricas</button>
+        <button class="nav-btn" data-target="section2">👥 2. Perfil</button>
+        <button class="nav-btn" data-target="section3">📂 3. Proyectos PNF</button>
+        <button class="nav-btn" data-target="section4">🤝 4. Comunidad & Tutores</button>
+        <button class="nav-btn" data-target="section5">⏳ 5. Estatus</button>
+        <button class="nav-btn" data-target="section6">📌 6. Conclusiones</button>
+        <button class="nav-btn" data-target="sectionTree">🌳 Tree /F</button>
+    </div>
+
+    <!-- ENCABEZADO PRINCIPAL (siempre visible) -->
+    <div class="card-segment open" id="section0">
+        <div class="segment-header" style="background: linear-gradient(98deg, #06212e, #0b3749); cursor:default;">
+            <div class="segment-icon">📋</div>
+            <div class="segment-title">INFORME EJECUTIVO: REGISTRO DE PROYECTOS Y ESTUDIANTES – UNEXCA</div>
+            <div class="segment-badge">2026 • INTERACTIVO</div>
+        </div>
+        <div class="segment-content" style="max-height: none; padding: 1.2rem 1.8rem;">
+            <div class="flex-between" style="margin-bottom: 0.5rem; flex-wrap:wrap; gap:0.5rem;">
+                <span><strong>📅 Fecha:</strong> 15 de mayo de 2026</span>
+                <span><strong>👤 Elaborado por:</strong> Gerard Sieveres, TSU en Informática</span>
+                <span><strong>🏛️ UNEXCA:</strong> Universidad Nacional Experimental de la Gran Caracas</span>
+            </div>
+            <div class="insight-badge">✔️ Datos estandarizados - Proyectos y estudiantes - Dashboard interactivo</div>
+        </div>
+    </div>
+
+    <!-- ================= SECCIÓN 1 ================= -->
+    <div class="card-segment" id="section1">
+        <div class="segment-header">
+            <div class="segment-icon">📊</div>
+            <div class="segment-title">1. RESUMEN GENERAL DE MÉTRICAS</div>
+            <div class="segment-badge">KPIs</div>
+            <div class="arrow-icon">▼</div>
+        </div>
+        <div class="segment-content">
+            <p style="margin-bottom: 1rem;">El informe detalla la estandarización y documentación de datos. Alta concentración en programas y núcleos específicos.</p>
+            <div class="metric-grid">
+                <div class="metric-card"><div class="metric-label">📁 Proyectos únicos</div><div class="metric-value">185</div></div>
+                <div class="metric-card"><div class="metric-label">👥 Estudiantes involucrados</div><div class="metric-value">230</div><div class="progress-bg"><div class="progress-fill" style="width: 95%"></div></div><span style="font-size:0.7rem;">registros extendidos: 243</span></div>
+                <div class="metric-card"><div class="metric-label">🧑‍💻 Analistas</div><div class="metric-value" style="font-size:1rem;">Vanessa G. · Adrianny R. · Gerard S.</div></div>
+            </div>
+            <div class="insight-badge">📌 Total estudiantes (extendido): <strong>243</strong></div>
+        </div>
+    </div>
+
+    <!-- ================= SECCIÓN 2 = PERFIL DEMOGRÁFICO ================= -->
+    <div class="card-segment" id="section2">
+        <div class="segment-header">
+            <div class="segment-icon">👥</div>
+            <div class="segment-title">2. PERFIL DEMOGRÁFICO</div>
+            <div class="segment-badge">sexo · semestre · núcleo</div>
+            <div class="arrow-icon">▼</div>
+        </div>
+        <div class="segment-content">
+            <p>Mayoría femenina y concentración en primeros semestres.</p>
+            <div style="margin: 1rem 0 1.5rem 0;">
+                <h3>🚻 Distribución por Sexo</h3>
+                <div class="data-table-wrapper">
+                    <table><th>Sexo</th><th>Estudiantes</th><th>Porcentaje</th></tr><tr><td>Femenino</td><td><span class="highlight-number">177</span></td><td>73.14%</td></tr><tr><td>Masculino</td><td><span class="highlight-number">65</span></td><td>26.86%</td></tr></table>
+                </div>
+                <h3>📚 Distribución por Semestre</h3>
+                <div class="data-table-wrapper"><table><tr><th>Semestre</th><th>Estudiantes</th><th>%</th></tr><tr><td>Semestre I</td><td><span class="highlight-number">228</span></td><td>94.21%</td></tr><tr><td>Semestre II</td><td><span class="highlight-number">14</span></td><td>5.79%</td></tr></table></div>
+                <h3>🏛️ Distribución por Núcleo</h3>
+                <div class="data-table-wrapper"><table><tr><th>Núcleo</th><th>Estudiantes</th><th>%</th></tr><tr><td>La Floresta</td><td><span class="highlight-number">215</span></td><td>88.84%</td></tr><tr><td>La Urbina</td><td><span class="highlight-number">23</span></td><td>9.50%</td></tr><tr><td>Altagracia</td><td><span class="highlight-number">4</span></td><td>1.65%</td></tr></table></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SECCIÓN 3 = PNF y Núcleo ================= -->
+    <div class="card-segment" id="section3">
+        <div class="segment-header">
+            <div class="segment-icon">📂</div>
+            <div class="segment-title">3. DISTRIBUCIÓN DE PROYECTOS (PNF / NÚCLEO)</div>
+            <div class="segment-badge">programas · sedes</div>
+            <div class="arrow-icon">▼</div>
+        </div>
+        <div class="segment-content">
+            <div style="display: flex; flex-wrap: wrap; gap: 1.5rem;">
+                <div style="flex:1"><h3>🎓 Proyectos por PNF</h3>
+                <div class="data-table-wrapper"><table><tr><th>PNF</th><th>Proyectos</th><th>%</th></tr><tr><td>Administración</td><td><span class="highlight-number">171</span></td><td>92.43%</td></tr><tr><td>Turismo</td><td>7</td><td>3.78%</td></tr><tr><td>Ingeniería Informática</td><td>6</td><td>3.24%</td></tr><tr><td>Distribución y Logística</td><td>1</td><td>0.54%</td></tr></table></div></div>
+                <div style="flex:1"><h3>📍 Proyectos por Núcleo</h3>
+                <div class="data-table-wrapper"><table><tr><th>Núcleo</th><th>Proyectos</th><th>%</th></tr><tr><td>La Floresta</td><td><span class="highlight-number">162</span></td><td>87.10%</td></tr><tr><td>La Urbina</td><td>20</td><td>10.75%</td></tr><tr><td>Altagracia</td><td>4</td><td>2.15%</td></tr></table></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SECCIÓN 4 = IMPACTO COMUNITARIO Y TUTORÍAS ================= -->
+    <div class="card-segment" id="section4">
+        <div class="segment-header">
+            <div class="segment-icon">🤝</div>
+            <div class="segment-title">4. IMPACTO COMUNITARIO Y TUTORÍAS</div>
+            <div class="segment-badge">comunas · docentes</div>
+            <div class="arrow-icon">▼</div>
+        </div>
+        <div class="segment-content">
+            <div style="display: flex; flex-wrap: wrap; gap: 1.5rem;">
+                <div style="flex:1"><h3>🏘️ Comunas con mayor participación</h3><div class="data-table-wrapper"><table><tr><th>Comuna</th><th>Proyectos</th><th>% muestra</th></tr><tr><td><strong>UNIDOS POR BOLIVAR</strong></td><td>7</td><td>10.14%</td></tr><tr><td><strong>CIRCUITO COMUNAL 1</strong></td><td>7</td><td>10.14%</td></tr></table></div><div class="insight-badge" style="margin-top: 6px;">➕ Otras comunas con baja participación</div></div>
+                <div style="flex:1"><h3>👩‍🏫 Tutores mayor productividad</h3><div class="data-table-wrapper"><table><tr><th>Tutor/a</th><th>Proyectos</th><th>Productividad</th></tr><tr><td>Maria Louisa Freire</td><td><span class="highlight-number">25</span></td><td>18.80%</td></tr><tr><td>Julio Piñango</td><td><span class="highlight-number">17</span></td><td>12.78%</td></tr><tr><td>Beatriz León</td><td><span class="highlight-number">10</span></td><td>7.52%</td></tr></table></div><div class="progress-bg"><div class="progress-fill" style="width:67%"></div></div><div class="flex-between"><span>⚡ Líder: Freire</span><span>Replicar buenas prácticas</span></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SECCIÓN 5 = ESTATUS ================= -->
+    <div class="card-segment" id="section5">
+        <div class="segment-header">
+            <div class="segment-icon">⏳</div>
+            <div class="segment-title">5. ESTATUS DE LOS PROYECTOS</div>
+            <div class="segment-badge">flujo operativo</div>
+            <div class="arrow-icon">▼</div>
+        </div>
+        <div class="segment-content">
+            <div class="metric-grid">
+                <div class="metric-card"><div class="metric-label">🟡 En proceso</div><div class="metric-value">>200 estudiantes</div><div class="progress-bg"><div class="progress-fill" style="width:88%"></div></div></div>
+                <div class="metric-card"><div class="metric-label">🟢 En revisión / Finalizado</div><div class="metric-value">Minoría</div></div>
+                <div class="metric-card"><div class="metric-label">✅ Aprobados</div><div class="metric-value">Casos puntuales</div></div>
+            </div>
+            <div class="insight-badge">📌 Seguimiento necesario para proyectos activos "En proceso"</div>
+        </div>
+    </div>
+
+    <!-- ================= SECCIÓN 6 = CONCLUSIONES ================= -->
+    <div class="card-segment" id="section6">
+        <div class="segment-header">
+            <div class="segment-icon">📌</div>
+            <div class="segment-title">6. CONCLUSIONES Y RECOMENDACIONES</div>
+            <div class="segment-badge">estrategia</div>
+            <div class="arrow-icon">▼</div>
+        </div>
+        <div class="segment-content">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 1rem;">
+                <div style="background:#eef2ff; border-radius:1rem; padding:1rem;"><strong>🏛️ Fortaleza institucional</strong><br>La Floresta + Administración son pilares actuales.</div>
+                <div style="background:#fff1e0; border-radius:1rem; padding:1rem;"><strong>🌱 Oportunidad de crecimiento</strong><br>Impulsar comunas con baja participación.</div>
+                <div style="background:#e2f3e9; border-radius:1rem; padding:1rem;"><strong>⚙️ Optimización académica</strong><br>Replicar buenas prácticas de Freire y Piñango.</div>
+                <div style="background:#ffe6f0; border-radius:1rem; padding:1rem;"><strong>🔄 Continuidad</strong><br>Seguimiento cercano a proyectos "En proceso".</div>
+            </div>
+            <hr>
+            <div class="flex-between"><span>✅ <strong>Recomendación ejecutiva:</strong> plan de monitoreo comunal y estandarización de tutorías.</span><span class="insight-badge">📈 KPIs + fase II</span></div>
+        </div>
+    </div>
+
+    <!-- ================= SECCIÓN TREE /F ================= -->
+    <div class="card-segment" id="sectionTree">
+        <div class="segment-header">
+            <div class="segment-icon">🌳</div>
+            <div class="segment-title">Estructura tree /F · Informe UNEXCA</div>
+            <div class="segment-badge">jerarquía anidada</div>
+            <div class="arrow-icon">▼</div>
+        </div>
+        <div class="segment-content">
+            <div class="tree-pre">
+📁 INFORME_EJECUTIVO_UNEXCA/<br>
+├── 📄 1_RESUMEN_METRICAS → 185 proyectos · 230 estudiantes<br>
+├── 👥 2_PERFIL_DEMOGRAFICO (F:177/M:65 · Sem I:228 · La Floresta:215)<br>
+├── 📊 3_PROYECTOS_PNF: Adm 92.43% · Núcleo Floresta 87.10%<br>
+├── 🤝 4_COMUNAS_TUTORES: UNIDOS POR BOLIVAR(7) · Freire(25)<br>
+├── ⏳ 5_ESTATUS: >200 en proceso<br>
+└── 📌 6_RECOMENDACIONES: crecimiento comunal y buenas prácticas docentes
+            </div>
+            <div class="insight-badge" style="margin-top: 0.5rem;">🌿 Visualización semántica tipo árbol – clic en cada título para explorar</div>
+        </div>
+    </div>
+
+    <footer>
+        Informe dinámico generado el 15 de mayo de 2026 · UNEXCA · Sistema de registro de proyectos y estudiantes · Navegación interactiva
+    </footer>
+</div>
+
+<!-- BOTÓN FLOTANTE VOLVER ARRIBA -->
+<button class="go-top-btn" id="goTopBtn" aria-label="Volver arriba">⬆️</button>
+
+<script>
+    // ---- ACCORDION: despliegue de cada sección (al hacer clic en .segment-header) ----
+    const cards = document.querySelectorAll('.card-segment');
+    // Abrir solo la primera sección de métricas y el encabezado principal ya está abierto, pero garantizamos que el encabezado principal no tenga flecha ni se cierre
+    cards.forEach(card => {
+        // Evitamos que el header principal se pueda cerrar (no tiene flecha)
+        const header = card.querySelector('.segment-header');
+        if(!header) return;
+        const arrow = header.querySelector('.arrow-icon');
+        if(!arrow) return; // el header principal no tiene flecha, se queda siempre abierto
+        
+        header.addEventListener('click', (e) => {
+            // Evitar que al hacer clic sobre botones de navegación se propague (por si hay clics accidentales, no pasa)
+            card.classList.toggle('open');
+        });
+    });
+
+    // ---- Navegación por menú: anclas suaves que además abren la sección si está cerrada ----
+    const navButtons = document.querySelectorAll('.nav-btn');
+    navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            const targetSection = document.getElementById(targetId);
+            if(targetSection) {
+                // Abrir la sección objetivo si está cerrada
+                if(!targetSection.classList.contains('open')) {
+                    targetSection.classList.add('open');
+                }
+                // Scroll suave hacia la sección
+                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // Efecto sutil: resaltar borde
+                targetSection.style.transition = 'box-shadow 0.2s';
+                targetSection.style.boxShadow = '0 0 0 3px #f5b042';
+                setTimeout(() => {
+                    targetSection.style.boxShadow = '';
+                }, 800);
+            }
+        });
+    });
+
+    // ---- Botón flotante Volver arriba: aparece al hacer scroll > 300px ----
+    const goTopBtn = document.getElementById('goTopBtn');
+    window.addEventListener('scroll', () => {
+        if(window.scrollY > 300) {
+            goTopBtn.classList.add('show');
+        } else {
+            goTopBtn.classList.remove('show');
+        }
+    });
+    
+    goTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    // Ajuste inicial: asegurar que la sección de métricas (section1) esté abierta y las demás cerradas excepto la principal que es independiente
+    // Para mantener la coherencia, por defecto sección1 abierta, el resto cerradas (excepto principal que no es accordion)
+    document.querySelectorAll('.card-segment').forEach(card => {
+        if(card.id !== 'section0' && card.id !== 'section1') {
+            card.classList.remove('open');
+        } else if(card.id === 'section1') {
+            card.classList.add('open');
+        }
+    });
+    // La sección principal (id section0) no tiene flecha y no se manipula.
+</script>
+</body>
+</html>
